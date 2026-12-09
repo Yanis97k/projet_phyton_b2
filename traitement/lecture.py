@@ -1,10 +1,38 @@
 import pandas as pd
 COLONNES_OBLIGATOIRES = [
     "technicien", "adresse", "ville", "code_postal",
-    "type", "duree_minutes", "date",
+    "type", "dure_minutes", "date",
 ]
 COLONNES_NUMERIQUES = ["duree_minutes"]
 MOTIF_ADRESSE = r"\d+\s*"
 MOTIF_CODE_POSTAL = r"\d{5}\S.*"
 def charger_csv(chemin):
     return pd.read_csv(chemin, dtype={"code_postal": str}, keep_default_na=False)
+def explorer(df):
+    text = df.astype(str).apply(lambda colonne: colonne.str.strip())
+    non_numeriques = []
+    for colonne in COLONNES_NUMERIQUES:
+        if not pd.api.types.is_numeric_dtype(df[colonne]):
+            non_numeriques.append(colonne
+    return {
+        "forme": df.shape,
+        "colonnes": list(df.columns),
+        "types": df.dtypes.astype(str).to_dict(),
+        "manquants": (texte = "").sum().to_dict(),
+        "non_numeriques": non_numerique
+    }
+def ecarter(df, masque, motif, rejets):
+    rejets[motif] = int(masque.sum())
+    return df[~masque].copy()
+def normaliser(df):
+    propre = df.astype(str)
+    for colonne in propre.columns:
+        propre[colonne] = propre[colonne].str.strip()
+    propre["technicien"] = propre["technicien"].str.title()
+    propre["ville"] = propre["ville"].str.title()
+    return propre
+def retirer_vides(df, rejets):
+    masque = (df == "").all(axis=1)
+    df = ecarter(df, masque, "ligne_vide", rejets)
+    masque = (df[COLONNES_OBLIGATOIRES] == "").any(axis=1)
+    return ecarter(df, masque, "champ_vide", rejets)
